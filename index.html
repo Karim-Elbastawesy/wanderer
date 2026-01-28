@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanderlust - Your Global Travel Planner</title>
+
+  <!-- Font Awesome -->
+  <script>window.FontAwesomeConfig = { autoReplaceSvg: "nest" };</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./src/css/base.css" />
+  <link rel="stylesheet" href="./src/css/layout.css" />
+  <link rel="stylesheet" href="./src/css/components.css" />
+  <link rel="stylesheet" href="./src/css/dashboard.css" />
+  <link rel="stylesheet" href="./src/css/views.css" />
+  <link rel="stylesheet" href="./src/css/weather.css" />
+  <link rel="stylesheet" href="./src/css/widgets.css" />
+  <link rel="stylesheet" href="./src/css/utilities.css" />
+</head>
+<body>
+
+  <div id="app" class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><i class="fa-solid fa-paper-plane"></i></div>
+        <span class="logo-text">Wanderlust</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <span class="nav-section-title">MAIN</span>
+          <a href="#" data-view="dashboard" class="nav-item active">
+            <i class="fa-solid fa-house"></i><span>Dashboard</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">EXPLORE</span>
+          <a href="#" data-view="holidays" class="nav-item">
+            <i class="fa-solid fa-calendar-days"></i><span>Holidays</span>
+          </a>
+          <a href="#" data-view="events" class="nav-item">
+            <i class="fa-solid fa-ticket"></i><span>Events</span>
+          </a>
+          <a href="#" data-view="weather" class="nav-item">
+            <i class="fa-solid fa-cloud-sun"></i><span>Weather</span>
+          </a>
+          <a href="#" data-view="long-weekends" class="nav-item">
+            <i class="fa-solid fa-umbrella-beach"></i><span>Long Weekends</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">TRAVEL TOOLS</span>
+          <a href="#" data-view="currency" class="nav-item">
+            <i class="fa-solid fa-money-bill-transfer"></i><span>Currency</span>
+          </a>
+          <a href="#" data-view="sun-times" class="nav-item">
+            <i class="fa-solid fa-sun"></i><span>Sun Times</span>
+          </a>
+        </div>
+
+        <div class="nav-section">
+          <span class="nav-section-title">PERSONAL</span>
+          <a href="#" data-view="my-plans" class="nav-item">
+            <i class="fa-solid fa-heart"></i><span>My Plans</span>
+            <span id="plans-count" class="nav-badge hidden">0</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user">
+          <div class="user-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="user-info">
+            <span class="user-name">Traveler</span>
+            <span class="user-status">Planning mode</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+
+      <!-- Top Header -->
+      <header id="top-header" class="top-header">
+        <button id="mobile-menu-btn" class="mobile-menu-btn">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="header-title">
+          <h1 id="page-title">Dashboard</h1>
+          <p id="page-subtitle">Welcome back! Ready to plan your next adventure?</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="header-datetime">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-datetime">...</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="main-content" class="main-content">
+
+        <!-- Dashboard View -->
+        <section id="dashboard-view" class="view active">
+          <div class="stats-grid">
+            <div class="stat-card stat-primary">
+              <div class="stat-icon"><i class="fa-solid fa-earth-americas"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-countries">0+</span>
+                <span class="stat-label">Countries Available</span>
+              </div>
+            </div>
+            <div class="stat-card stat-success">
+              <div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-holidays">0</span>
+                <span class="stat-label">Holidays This Year</span>
+              </div>
+            </div>
+            <div class="stat-card stat-warning">
+              <div class="stat-icon"><i class="fa-solid fa-star"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-events">0</span>
+                <span class="stat-label">Events Worldwide</span>
+              </div>
+            </div>
+            <div class="stat-card stat-danger">
+              <div class="stat-icon"><i class="fa-solid fa-heart"></i></div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-saved">0</span>
+                <span class="stat-label">Saved Plans</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card search-section">
+            <div class="section-header">
+              <h2><i class="fa-solid fa-globe"></i> Select Your Destination</h2>
+              <p class="section-subtitle">Choose a country and city to unlock holidays, events, weather, and more</p>
+            </div>
+
+            <div class="dashboard-search-form">
+              <div class="search-form-row">
+                <div class="form-group flex-2">
+                  <label><i class="fa-solid fa-earth-americas"></i> Country</label>
+                  <div class="custom-select-wrapper" id="country-wrapper">
+                    <div class="custom-select-trigger" id="country-trigger">
+                      <div class="flag" id="selected-flag"></div>
+                      <span class="selected-text" id="selected-country-text">Select Country</span>
+                      <i class="fa-solid fa-chevron-down arrow"></i>
+                    </div>
+                    <div class="custom-select-dropdown">
+                      <div class="custom-select-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="country-search" placeholder="Search countries..." />
+                      </div>
+                      <div class="custom-select-options" id="country-options"></div>
+                    </div>
+                  </div>
+                  <input type="hidden" id="global-country" value="" />
+                </div>
+
+                <div class="form-group flex-2">
+                  <label><i class="fa-solid fa-city"></i> City</label>
+                  <select id="global-city" class="form-select">
+                    <option value="">Select City</option>
+                  </select>
+                </div>
+
+                <div class="form-group flex-1">
+                  <label><i class="fa-solid fa-calendar"></i> Year</label>
+                  <select id="global-year" class="form-select">
+                    <option value="2026" selected>2026</option>
+                    <option value="2027">2027</option>
+                    <option value="2028">2028</option>
+                  </select>
+                </div>
+
+                <div class="form-group search-btn-group">
+                  <label> </label>
+                  <button type="button" id="global-search-btn" class="btn btn-primary btn-explore">
+                    <i class="fa-solid fa-magnifying-glass"></i><span>Explore</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="selected-destination" class="selected-destination hidden">
+                <div class="selected-flag">
+                  <img id="selected-country-flag" src="" alt="Flag" />
+                </div>
+                <div class="selected-info">
+                  <span class="selected-country-name" id="selected-country-name"></span>
+                  <span class="selected-city-name" id="selected-city-name"></span>
+                </div>
+                <button class="clear-selection-btn" id="clear-selection-btn">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card country-info-section" id="dashboard-country-info-section">
+            <div class="section-header">
+              <h2><i class="fa-solid fa-flag"></i> Country Information</h2>
+            </div>
+
+            <div id="dashboard-country-info" class="dashboard-country-info">
+              <div id="country-info-placeholder" class="country-info-placeholder">
+                <div class="placeholder-icon"><i class="fa-solid fa-earth-americas"></i></div>
+                <h3>Select a destination</h3>
+                <p>Choose a country and city above to see full details, weather, and holidays.</p>
+              </div>
+
+              <div id="country-info-content" class="hidden">
+                <div class="dashboard-country-header">
+                  <img src="" alt="Flag" class="dashboard-country-flag" id="selected-country-flag" />
+                  <div class="dashboard-country-title">
+                    <h3 id="selected-country-name">—</h3>
+                    <p class="official-name">Official Name</p>
+                    <span class="region"><i class="fa-solid fa-location-dot"></i> Region • Subregion</span>
+                  </div>
+                </div>
+
+                <div class="dashboard-local-time">
+                  <div class="local-time-display">
+                    <i class="fa-solid fa-clock"></i>
+                    <span class="local-time-value" id="country-local-time">—</span>
+                    <span class="local-time-zone">UTC</span>
+                  </div>
+                </div>
+
+                <div class="dashboard-country-grid">
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-building-columns"></i>
+                    <span class="label">Capital</span>
+                    <span class="value" id="detail-capital">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-users"></i>
+                    <span class="label">Population</span>
+                    <span class="value" id="detail-population">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-ruler-combined"></i>
+                    <span class="label">Area</span>
+                    <span class="value" id="detail-area">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="label">Continent</span>
+                    <span class="value" id="detail-continent">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-coins"></i>
+                    <span class="label">Currency</span>
+                    <span class="value" id="detail-currency">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-language"></i>
+                    <span class="label">Languages</span>
+                    <span class="value" id="detail-languages">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-map-signs"></i>
+                    <span class="label">Neighbors</span>
+                    <span class="value" id="detail-borders">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-phone"></i>
+                    <span class="label">Calling Code</span>
+                    <span class="value" id="detail-calling">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-car"></i>
+                    <span class="label">Driving Side</span>
+                    <span class="value" id="detail-driving">—</span>
+                  </div>
+                  <div class="dashboard-country-detail">
+                    <i class="fa-solid fa-calendar-week"></i>
+                    <span class="label">Week Starts</span>
+                    <span class="value" id="detail-weekstart">—</span>
+                  </div>
+                </div>
+
+                <div class="dashboard-country-actions">
+                  <a href="#" target="_blank" id="google-maps-link" class="btn btn-primary btn-map-link">
+                    <i class="fa-solid fa-map-location-dot"></i> View on Google Maps
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Holidays View -->
+        <section id="holidays-view" class="view">
+          <div class="view-header-card gradient-green">
+            <div class="view-header-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="view-header-content">
+              <h2>Public Holidays Explorer</h2>
+              <p>Browse public holidays and plan your trips around them</p>
+            </div>
+            <div class="view-header-selection" id="holidays-selection"></div>
+          </div>
+          <div id="holidays-content" class="holidays-content"></div>
+        </section>
+
+        <!-- Events View -->
+        <section id="events-view" class="view">
+          <div class="view-header-card gradient-purple">
+            <div class="view-header-icon"><i class="fa-solid fa-ticket"></i></div>
+            <div class="view-header-content">
+              <h2>Events Explorer</h2>
+              <p>Discover concerts, sports, theatre and more in cities worldwide</p>
+            </div>
+            <div class="view-header-selection" id="events-selection">
+              <div class="current-selection-badge" id="events-country-badge" style="display:none;">
+                <img id="events-country-flag" src="" alt="Flag" class="selection-flag" />
+                <span id="events-country-name"></span>
+                <span id="events-city"></span>
+              </div>
+              <div class="header-datetime">
+                <i class="fa-regular fa-clock"></i>
+                <span id="events-current-datetime">...</span>
+              </div>
+            </div>
+          </div>
+          <div id="events-content" class="events-grid-layout"></div>
+        </section>
+
+        <!-- Weather View -->
+        <section id="weather-view" class="view">
+          <div class="view-header-card gradient-blue">
+            <div class="view-header-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+            <div class="view-header-content">
+              <h2>Weather Forecast</h2>
+              <p>Check 7-day weather forecasts for cities around the world</p>
+            </div>
+            <div class="view-header-selection" id="weather-selection">
+              <div class="current-selection-badge" id="weather-country-badge" style="display:none;">
+                <img id="weather-country-flag" src="" alt="Flag" class="selection-flag" />
+                <span id="weather-country-name"></span>
+                <span id="weather-city"></span>
+              </div>
+              <div class="header-datetime">
+                <i class="fa-regular fa-clock"></i>
+                <span id="weather-current-datetime">...</span>
+              </div>
+            </div>
+          </div>
+          <div id="weather-content" class="weather-layout"></div>
+        </section>
+
+        <!-- Long Weekends View -->
+        <section id="long-weekends-view" class="view">
+          <div class="view-header-card gradient-orange">
+            <div class="view-header-icon"><i class="fa-solid fa-umbrella-beach"></i></div>
+            <div class="view-header-content">
+              <h2>Long Weekend Finder</h2>
+              <p>Find holidays near weekends - perfect for planning mini-trips!</p>
+            </div>
+            <div class="view-header-selection" id="lw-selection">
+              <div class="current-selection-badge" id="lw-country-badge" style="display:none;">
+                <img id="lw-country-flag" src="" alt="Flag" class="selection-flag" />
+                <span id="lw-country-name"></span>
+                <span id="lw-year"> | 2026</span>
+              </div>
+              <div class="header-datetime" id="lw-datetime">
+                <i class="fa-regular fa-clock"></i>
+                <span id="lw-current-datetime">...</span>
+              </div>
+            </div>
+          </div>
+          <div id="lw-content" class="lw-grid"></div>
+        </section>
+
+        <!-- Sun Times View -->
+        <section id="sun-times-view" class="view">
+          <div class="view-header-card gradient-sunset">
+            <div class="view-header-icon"><i class="fa-solid fa-sun"></i></div>
+            <div class="view-header-content">
+              <h2>Sunrise & Sunset Times</h2>
+              <p>Plan your day around sunrise and sunset times worldwide</p>
+            </div>
+            <div class="view-header-selection" id="sun-selection">
+              <div class="current-selection-badge" id="sun-country-badge" style="display:none;">
+                <img id="sun-country-flag" src="" alt="Flag" class="selection-flag" />
+                <span id="sun-city-name"></span>
+                <span id="sun-year"> • 2026</span>
+              </div>
+              <div class="header-datetime" id="sun-datetime">
+                <i class="fa-regular fa-clock"></i>
+                <span id="sun-current-datetime">...</span>
+              </div>
+            </div>
+          </div>
+          <div id="sun-times-content" class="sun-times-layout"></div>
+        </section>
+
+        <!-- Currency View -->
+        <section id="currency-view" class="view">
+          <div class="view-header-card gradient-gold">
+            <div class="view-header-icon"><i class="fa-solid fa-money-bill-transfer"></i></div>
+            <div class="view-header-content">
+              <h2>Currency Converter</h2>
+              <p>Convert currencies with live exchange rates</p>
+            </div>
+          </div>
+
+          <div class="currency-converter-card">
+            <div class="currency-form">
+              <div class="currency-input-group">
+                <label>Amount</label>
+                <input type="number" id="currency-amount" class="currency-amount-input" value="100" min="0" />
+              </div>
+
+              <div class="currency-selects">
+                <div class="currency-select-group">
+                  <label>From</label>
+                  <select id="currency-from" class="form-select">
+                    <option value="USD" selected>USD - US Dollar</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="GBP">GBP - British Pound</option>
+                  </select>
+                </div>
+
+                <div class="currency-swap-wrapper">
+                  <button class="currency-swap-btn" id="swap-currencies-btn">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                  </button>
+                </div>
+
+                <div class="currency-select-group">
+                  <label>To</label>
+                  <select id="currency-to" class="form-select">
+                    <option value="EGP" selected>EGP - Egyptian Pound</option>
+                    <option value="EUR">EUR - Euro</option>
+                    <option value="USD">USD - US Dollar</option>
+                  </select>
+                </div>
+              </div>
+
+              <button class="btn-primary btn-lg" id="convert-btn">
+                <i class="fa-solid fa-calculator"></i> Convert
+              </button>
+            </div>
+
+            <div id="currency-result" class="currency-result"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-header">
+              <h2><i class="fa-solid fa-star"></i> Popular Rates (from USD)</h2>
+            </div>
+            <div class="popular-currencies-grid" id="popular-currencies">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- My Plans View -->
+        <section id="my-plans-view" class="view">
+          <div class="view-header-card gradient-pink">
+            <div class="view-header-icon"><i class="fa-solid fa-heart"></i></div>
+            <div class="view-header-content">
+              <h2>My Saved Plans</h2>
+              <p>All your saved holidays, events, and long weekends in one place</p>
+            </div>
+            <div class="plans-actions">
+              <button class="btn-white-outline" id="clear-all-plans-btn">
+                <i class="fa-solid fa-trash"></i> Clear All
+              </button>
+            </div>
+          </div>
+
+          <div class="plans-filter-bar">
+            <button class="plan-filter active" data-filter="all">
+              <i class="fa-solid fa-layer-group"></i> All <span class="filter-count" id="filter-all-count">0</span>
+            </button>
+            <button class="plan-filter" data-filter="holiday">
+              <i class="fa-solid fa-calendar-check"></i> Holidays <span class="filter-count" id="filter-holiday-count">0</span>
+            </button>
+            <button class="plan-filter" data-filter="event">
+              <i class="fa-solid fa-ticket"></i> Events <span class="filter-count" id="filter-event-count">0</span>
+            </button>
+            <button class="plan-filter" data-filter="longweekend">
+              <i class="fa-solid fa-umbrella-beach"></i> Long Weekends <span class="filter-count" id="filter-lw-count">0</span>
+            </button>
+          </div>
+
+          <div id="plans-content" class="plans-grid"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-content">
+      <div class="loading-spinner">
+        <i class="fa-solid fa-paper-plane fa-spin" style="font-size: 32px; color: var(--primary-500);"></i>
+      </div>
+      <p id="loading-text">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Main JS -->
+  <script src="./src/js/main.js"></script>
+</body>
+</html>
